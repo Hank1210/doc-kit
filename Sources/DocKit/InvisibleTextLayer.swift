@@ -25,15 +25,22 @@ public enum InvisibleTextLayer {
             guard width > 0 else { continue }
             // Zu breit: kleinere Schrift statt waagerecht stauchen. PDFKit (Vorschau, Spotlight) rechnet bei
             // gestauchtem Text mit der ungestauchten Breite und lässt beim Auslesen weg, was dann rechnerisch über
-            // den Seitenrand hinausragt. Zu schmal: waagerecht strecken, das liest PDFKit vollständig.
+            // den Seitenrand hinausragt.
             if width > rect.width {
                 fontSize *= rect.width / width
                 (ctLine, width, descent) = Self.line(line.text, fontSize: fontSize)
                 guard width > 0 else { continue }
             }
-            context.textMatrix = CGAffineTransform(scaleX: max(1, rect.width / width), y: 1)
-            context.textPosition = CGPoint(x: rect.minX, y: rect.minY + descent * 0.5)
+            // Zu schmal: waagerecht strecken, aber das Koordinatensystem und nicht die Textmatrix. Deren Streckung lässt
+            // PDFKit bei der Lage der Wörter außer Acht; Treffer und Markierungen lägen dann daneben. Mehr Abstand zwischen
+            // den Buchstaben ginge auch, manche Programme lesen dann aber jeden Buchstaben als eigenes Wort.
+            context.saveGState()
+            context.translateBy(x: rect.minX, y: rect.minY + descent * 0.5)
+            context.scaleBy(x: max(1, rect.width / width), y: 1)
+            context.textMatrix = .identity
+            context.textPosition = .zero
             CTLineDraw(ctLine, context)
+            context.restoreGState()
         }
         context.restoreGState()
     }

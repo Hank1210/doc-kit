@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreText
 import DocKit
 import PDFKit
 import XCTest
@@ -45,6 +46,38 @@ final class InvisibleTextLayerTests: XCTestCase {
                               width: box.width * pageRect.width, height: box.height * pageRect.height)
         XCTAssertTrue(expected.insetBy(dx: -10, dy: -10).contains(CGPoint(x: bounds.midX, y: bounds.midY)),
                       "\(bounds) liegt nicht in \(expected)")
+    }
+
+    /// Zeilen, die breiter sind als der Text in Helvetica: Jedes Wort muss dort liegen, wo es anteilig in der Zeile steht.
+    /// Früher rechnete PDFKit mit der ungestreckten Breite, und Treffer lagen um mehrere Buchstaben daneben.
+    func testWordsSitInPlaceOnWideLines() throws {
+        let text = "Rechnung über die Anzahlung für das Zimmer 4711"
+        let font = CTFontCreateWithName("Helvetica" as CFString, 12, nil)
+        let reference = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): font]))
+        let natural = CGFloat(CTLineGetTypographicBounds(reference, nil, nil, nil))
+        for stretch in [1.0, 1.2, 1.6] {
+            let width = natural * stretch
+            let box = CGRect(x: 0.1, y: 0.7, width: width / pageRect.width, height: 12 / 0.85 / pageRect.height)
+            let output = NSMutableData()
+            var mediaBox = pageRect
+            let context = try XCTUnwrap(CGContext(consumer: XCTUnwrap(CGDataConsumer(data: output)), mediaBox: &mediaBox, nil))
+            context.beginPDFPage(nil)
+            InvisibleTextLayer.draw(RecognizedPage(lines: [RecognizedLine(text: text, box: box)]), over: pageRect, in: context)
+            context.endPDFPage()
+            context.closePDF()
+            let document = try XCTUnwrap(PDFDocument(data: output as Data))
+            let page = try XCTUnwrap(document.page(at: 0))
+            XCTAssertEqual(page.string?.trimmingCharacters(in: .whitespacesAndNewlines), text, "Streckung \(stretch)")
+            for word in text.components(separatedBy: " ") {
+                let range = (text as NSString).range(of: word)
+                let bounds = try XCTUnwrap(document.findString(word, withOptions: []).first).bounds(for: page)
+                let start = pageRect.width * 0.1 + stretch * CTLineGetOffsetForStringIndex(reference, range.location, nil)
+                let end = pageRect.width * 0.1 + stretch * CTLineGetOffsetForStringIndex(reference, NSMaxRange(range), nil)
+                XCTAssertEqual(bounds.minX, start, accuracy: 1, "\(word), Streckung \(stretch)")
+                XCTAssertEqual(bounds.maxX, end, accuracy: 1, "\(word), Streckung \(stretch)")
+            }
+        }
     }
 
     /// Die Textebene ändert das Aussehen der Seite nicht.

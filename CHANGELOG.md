@@ -6,6 +6,11 @@ All notable changes to DocKit are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `InvisibleTextLayer`: Search matches and text selections were up to several letters away from the words in the image,
+  most of all at the end of a line. PDFKit ignored how far a line was stretched; it now finds every word in its place.
+
 ## [1.0.1] - 2026-11-19
 
 ### Fixed
