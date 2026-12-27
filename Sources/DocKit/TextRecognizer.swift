@@ -1,4 +1,4 @@
-// Übernommen aus Scan to me (ScanCore/TextRecognizer.swift, Stand scan-to-me@18c4191).
+// Übernommen aus Paper to me (ScanCore/TextRecognizer.swift, Stand paper-to-me@18c4191).
 import CoreGraphics
 import Foundation
 import ImageIO

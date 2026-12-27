@@ -1,7 +1,7 @@
 // swift-tools-version:5.10
 import PackageDescription
 
-// Gemeinsamer, app-neutraler Code von Scan to me und PDF to me.
+// Gemeinsamer, app-neutraler Code von Paper to me und PDF to me.
 // Keine `unsafeFlags`: Sonst ließe sich DocKit nicht als Abhängigkeit einbinden.
 let package = Package(
     name: "DocKit",

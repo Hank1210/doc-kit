@@ -15,7 +15,7 @@ jobs:
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
-      # Neueste installierte Xcode-Version ohne Beta; Scan to me braucht das SDK von macOS 27.
+      # Neueste installierte Xcode-Version ohne Beta; Paper to me braucht das SDK von macOS 27.
       - name: Select the newest Xcode
         run: |
           XCODE="$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -1)"
@@ -25,11 +25,11 @@ jobs:
       - name: Run tests
         run: swift test
 
-  scan-to-me:
-    name: Scan to me with this DocKit
+  paper-to-me:
+    name: Paper to me with this DocKit
     runs-on: xcode-27
     env:
-      # Einige Tests von Scan to me erwarten Datumsangaben in deutscher Zeit; der Runner läuft auf UTC.
+      # Einige Tests von Paper to me erwarten Datumsangaben in deutscher Zeit; der Runner läuft auf UTC.
       TZ: Europe/Berlin
     steps:
       - uses: actions/checkout@v7
@@ -37,9 +37,9 @@ jobs:
           path: doc-kit
       - uses: actions/checkout@v7
         with:
-          repository: Hank1210/scan-to-me
-          path: scan-to-me
-      # Neueste installierte Xcode-Version ohne Beta; Scan to me braucht das SDK von macOS 27.
+          repository: Hank1210/paper-to-me
+          path: paper-to-me
+      # Neueste installierte Xcode-Version ohne Beta; Paper to me braucht das SDK von macOS 27.
       - name: Select the newest Xcode
         run: |
           XCODE="$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -1)"
@@ -47,10 +47,10 @@ jobs:
           xcodebuild -version
           swift --version
       - name: Use this DocKit
-        working-directory: scan-to-me/ScanToMe
+        working-directory: paper-to-me/PaperToMe
         run: swift package edit doc-kit --path "$GITHUB_WORKSPACE/doc-kit"
       - name: Run tests
-        working-directory: scan-to-me/ScanToMe
+        working-directory: paper-to-me/PaperToMe
         run: swift test
 
   pdf-to-me:
@@ -64,7 +64,7 @@ jobs:
         with:
           repository: Hank1210/pdf-to-me
           path: pdf-to-me
-      # Neueste installierte Xcode-Version ohne Beta; Scan to me braucht das SDK von macOS 27.
+      # Neueste installierte Xcode-Version ohne Beta; Paper to me braucht das SDK von macOS 27.
       - name: Select the newest Xcode
         run: |
           XCODE="$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -1)"

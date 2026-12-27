@@ -21,7 +21,7 @@ All notable changes to DocKit are documented here. The format follows
 
 ## [1.0.0] - 2026-11-18
 
-First version, extracted from Scan to me.
+First version, extracted from Paper to me.
 
 ### Added
 

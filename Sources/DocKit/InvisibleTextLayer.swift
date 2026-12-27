@@ -1,5 +1,5 @@
-// Übernommen aus Scan to me (ScanCore/PDFBuilder.swift, `drawInvisibleText`, Stand scan-to-me@18c4191).
-// Der Aufbau der Scan-PDFs bleibt in Scan to me; hier liegt nur die Textebene, die beide Apps brauchen.
+// Übernommen aus Paper to me (ScanCore/PDFBuilder.swift, `drawInvisibleText`, Stand paper-to-me@18c4191).
+// Der Aufbau der Scan-PDFs bleibt in Paper to me; hier liegt nur die Textebene, die beide Apps brauchen.
 import CoreGraphics
 import CoreText
 import Foundation

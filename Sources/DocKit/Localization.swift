@@ -1,4 +1,4 @@
-// Übernommen aus Scan to me (ScanCore/Localization.swift, Stand scan-to-me@18c4191).
+// Übernommen aus Paper to me (ScanCore/Localization.swift, Stand paper-to-me@18c4191).
 import Foundation
 
 /// Sprache der Oberfläche. Die App legt fest, wie sie gewählt wird, z. B. in den Einstellungen oder nach der

@@ -1,6 +1,6 @@
 # DocKit
 
-Shared, app-neutral building blocks for [Scan to me](https://github.com/Hank1210/scan-to-me) and
+Shared, app-neutral building blocks for [Paper to me](https://github.com/Hank1210/paper-to-me) and
 [PDF to me](https://github.com/Hank1210/pdf-to-me), two native macOS apps for documents.
 
 DocKit is a Swift package. It contains no user interface and nothing specific to one app: no file paths, no
