@@ -1,5 +1,5 @@
 import CoreGraphics
-import DocKit
+@testable import DocKit
 import XCTest
 
 final class TextRecognizerTests: XCTestCase {
@@ -27,6 +27,48 @@ final class TextRecognizerTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: url) }
         let page = try await TextRecognizer.recognize(jpegURL: url, timeout: TextRecognizer.pageTimeout)
         XCTAssertTrue(page.text.contains("Kontoauszug"), page.text)
+    }
+
+    func testChosenLanguages() async throws {
+        try requireTextRecognition()
+        let image = TestImages.page(heading: "今日は天気がいい", line: "Größe der Straße")
+        let page = try await TextRecognizer.recognize(image, languages: ["de-DE", "ja-JP"], timeout: 180)
+        XCTAssertTrue(page.text.contains("天気"), page.text)
+        XCTAssertTrue(page.text.contains("Größe der Straße"), page.text)
+    }
+
+    func testSkewOfTiltedPage() throws {
+        try requireTextRecognition()
+        let line = "Die Gemeinde hat mehrere Wege erneuert und Bäume gepflanzt"
+        for degrees in [-2.0, 0, 2] {
+            let page = try TextRecognizer.recognize(TestImages.page(heading: "", line: line, degrees: degrees))
+            XCTAssertEqual(Double(page.skew) * 180 / .pi, degrees, accuracy: 0.6)
+        }
+    }
+
+    /// Gespeicherte Seiten behalten ihr Format.
+    func testSkewIsNotStored() throws {
+        let data = try JSONEncoder().encode(RecognizedPage(lines: [], skew: 0.1))
+        XCTAssertEqual(String(decoding: data, as: UTF8.self), #"{"lines":[]}"#)
+        XCTAssertEqual(try JSONDecoder().decode(RecognizedPage.self, from: data), RecognizedPage(lines: []))
+    }
+
+    func testUnknownLanguagesFallBack() throws {
+        try requireTextRecognition()
+        let page = try TextRecognizer.recognize(TestImages.page(heading: "Rechnung", line: "Zeile"), languages: ["xx-XX"])
+        XCTAssertTrue(page.text.contains("Rechnung"), page.text)
+    }
+
+    func testSupportedLanguagesIncludeDefaults() {
+        XCTAssertTrue(Set(TextRecognizer.supportedLanguages()).isSuperset(of: TextRecognizer.languages))
+    }
+
+    func testDetectionOnlyForOtherScripts() {
+        XCTAssertFalse(TextRecognizer.needsDetection(TextRecognizer.languages))
+        XCTAssertFalse(TextRecognizer.needsDetection(["ja-JP"]))
+        for other in ["ja-JP", "ko-KR", "zh-Hans", "yue-Hant", "ru-RU", "ars-SA", "th-TH", "hi-IN"] {
+            XCTAssertTrue(TextRecognizer.needsDetection(["de-DE", other]), other)
+        }
     }
 
     func testUnreadableImage() {

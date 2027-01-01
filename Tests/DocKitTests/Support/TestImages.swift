@@ -6,13 +6,17 @@ import Foundation
 /// Erzeugt Testbilder mit Text, damit keine echten Dokumente nötig sind.
 enum TestImages {
     /// Weiße A4-Seite (150 dpi) mit großer Überschrift oben und einer kleineren Zeile darunter.
-    static func page(heading: String, line: String) -> CGImage {
+    /// `degrees` dreht den Text gegen den Uhrzeigersinn.
+    static func page(heading: String, line: String, degrees: Double = 0) -> CGImage {
         let width = 1240, height = 1754
         let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                 space: CGColorSpaceCreateDeviceRGB(),
                                 bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
         context.setFillColor(CGColor(gray: 1, alpha: 1))
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.translateBy(x: CGFloat(width) / 2, y: CGFloat(height) / 2)
+        context.rotate(by: degrees * .pi / 180)
+        context.translateBy(x: -CGFloat(width) / 2, y: -CGFloat(height) / 2)
         draw(heading, size: 72, at: CGPoint(x: 120, y: 1500), in: context)
         draw(line, size: 40, at: CGPoint(x: 120, y: 1380), in: context)
         return context.makeImage()!

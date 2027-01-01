@@ -18,9 +18,15 @@ public struct RecognizedLine: Codable, Equatable, Sendable {
 /// Der erkannte Text einer Seite.
 public struct RecognizedPage: Codable, Equatable, Sendable {
     public var lines: [RecognizedLine]
+    /// Neigung des Textes in Radiant, gegen den Uhrzeigersinn; 0 bei geraden Seiten oder ohne lange Zeilen.
+    /// Wird nicht mitgespeichert.
+    public var skew: CGFloat = 0
 
-    public init(lines: [RecognizedLine]) {
+    private enum CodingKeys: CodingKey { case lines }
+
+    public init(lines: [RecognizedLine], skew: CGFloat = 0) {
         self.lines = lines
+        self.skew = skew
     }
 
     public var text: String { lines.map(\.text).joined(separator: "\n") }
@@ -68,7 +74,14 @@ public func runWithTimeout<T: Sendable>(seconds: TimeInterval, timeoutError: Err
 
 /// Lokale Texterkennung mit Apple Vision. Läuft auf dem Mac, ohne Netz und ohne Kosten.
 public enum TextRecognizer {
+    /// Voreinstellung, wenn die App keine Sprachen übergibt.
     public static let languages = ["de-DE", "en-US"]
+
+    /// Alle Sprachen, die Vision auf diesem Mac erkennt, als Kennungen wie „de-DE“.
+    public static func supportedLanguages() -> [String] {
+        (try? request(languages: languages).supportedRecognitionLanguages()) ?? languages
+    }
+
     /// Normal dauert eine Seite unter 2 Sekunden.
     public static let pageTimeout: TimeInterval = 60
 
@@ -87,17 +100,54 @@ public enum TextRecognizer {
     }
 
     public static func recognize(_ image: CGImage) throws -> RecognizedPage {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        request.recognitionLanguages = languages
-        request.usesLanguageCorrection = true
+        try recognize(image, languages: languages)
+    }
+
+    /// Mit Zeitgrenze (siehe `runWithTimeout`) und gewählten Sprachen, die wichtigste zuerst.
+    public static func recognize(_ image: CGImage, languages: [String],
+                                 timeout: TimeInterval) async throws -> RecognizedPage {
+        try await runWithTimeout(seconds: timeout, timeoutError: TextRecognizerError.timedOut) {
+            try recognize(image, languages: languages)
+        }
+    }
+
+    /// `languages` nennt die wichtigste Sprache zuerst. Unbekannte Kennungen werden übergangen; bleibt keine übrig,
+    /// gilt die Voreinstellung.
+    public static func recognize(_ image: CGImage, languages: [String]) throws -> RecognizedPage {
+        let supported = supportedLanguages()
+        let known = languages.filter(supported.contains)
+        let request = request(languages: known.isEmpty ? Self.languages : known)
         try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
         let lines = (request.results ?? []).compactMap { observation -> RecognizedLine? in
             guard let candidate = observation.topCandidates(1).first else { return nil }
             let text = candidate.string.trimmingCharacters(in: .whitespacesAndNewlines)
             return text.isEmpty ? nil : RecognizedLine(text: text, box: observation.boundingBox)
         }
-        return RecognizedPage(lines: sortedInReadingOrder(lines))
+        return RecognizedPage(lines: sortedInReadingOrder(lines),
+                              skew: skew(of: request.results ?? [], in: CGSize(width: image.width, height: image.height)))
+    }
+
+    /// Mittlere Neigung der Zeilen über mindestens ein Viertel der Breite; bei kürzeren streut der Winkel zu stark.
+    private static func skew(of lines: [VNRecognizedTextObservation], in size: CGSize) -> CGFloat {
+        let angles = lines.filter { $0.boundingBox.width > 0.25 }.map {
+            atan2(($0.topRight.y - $0.topLeft.y) * size.height, ($0.topRight.x - $0.topLeft.x) * size.width)
+        }.sorted()
+        return angles.isEmpty ? 0 : angles[angles.count / 2]
+    }
+
+    private static func request(languages: [String]) -> VNRecognizeTextRequest {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages = languages
+        request.usesLanguageCorrection = true
+        request.automaticallyDetectsLanguage = needsDetection(languages)
+        return request
+    }
+
+    /// Vision liest sonst nur die Schrift der ersten Sprache: Japanisch nach Deutsch bliebe leer, Deutsch nach
+    /// Japanisch verlöre die Umlaute.
+    static func needsDetection(_ languages: [String]) -> Bool {
+        languages.count > 1 && languages.contains { Locale.Language(identifier: $0).script != .latin }
     }
 
     /// Von oben nach unten, innerhalb einer Zeile von links nach rechts.

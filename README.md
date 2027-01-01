@@ -11,7 +11,7 @@ Keychain entries, no settings. Each app supplies its own values.
 | Part | What it does |
 | --- | --- |
 | `Localization` | German and English texts as pairs in code: `loc("Seite", "Page")`. `AppLanguage` picks German or English from the system languages. |
-| `TextRecognizer` | Local text recognition with Apple Vision (German and English). Lines come in reading order with their position on the page. `runWithTimeout` gives up on work that hangs. |
+| `TextRecognizer` | Local text recognition with Apple Vision (German and English, or languages the app chooses). Lines come in reading order with their position on the page. `runWithTimeout` gives up on work that hangs. |
 | `InvisibleTextLayer` | Draws recognized text invisibly over a scanned image in a PDF, so the page becomes searchable without changing how it looks. |
 
 Everything runs on the Mac. DocKit makes no network connections.

@@ -6,6 +6,12 @@ All notable changes to DocKit are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `TextRecognizer`: `recognize(_:languages:)` and `recognize(_:languages:timeout:)` recognize text in chosen languages,
+  and `supportedLanguages()` lists what Vision offers. Without a choice, German and English stay the default.
+- `RecognizedPage.skew`: how far the text on a scan is tilted. The value is not stored when a page is encoded.
+
 ### Fixed
 
 - `InvisibleTextLayer`: Search matches and text selections were up to several letters away from the words in the image,
