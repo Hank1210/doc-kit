@@ -6,6 +6,8 @@ All notable changes to DocKit are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-01
+
 ### Added
 
 - `TextRecognizer`: `recognize(_:languages:)` and `recognize(_:languages:timeout:)` recognize text in chosen languages,
@@ -36,6 +38,7 @@ First version, extracted from Paper to me.
   `runWithTimeout`.
 - `InvisibleTextLayer` to make scanned PDF pages searchable.
 
-[Unreleased]: https://github.com/Hank1210/doc-kit/compare/1.0.1...HEAD
+[Unreleased]: https://github.com/Hank1210/doc-kit/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/Hank1210/doc-kit/compare/1.0.1...1.1.0
 [1.0.1]: https://github.com/Hank1210/doc-kit/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/Hank1210/doc-kit/releases/tag/1.0.0
