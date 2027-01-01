@@ -50,7 +50,7 @@ final class TextRecognizerTests: XCTestCase {
     func testSkewIsNotStored() throws {
         let data = try JSONEncoder().encode(RecognizedPage(lines: [], skew: 0.1))
         XCTAssertEqual(String(decoding: data, as: UTF8.self), #"{"lines":[]}"#)
-        XCTAssertEqual(try JSONDecoder().decode(RecognizedPage.self, from: data), RecognizedPage(lines: []))
+        XCTAssertEqual(try JSONDecoder().decode(RecognizedPage.self, from: data), RecognizedPage(lines: [], skew: 0.1))
     }
 
     func testUnknownLanguagesFallBack() throws {

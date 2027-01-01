@@ -12,7 +12,8 @@ All notable changes to DocKit are documented here. The format follows
 
 - `TextRecognizer`: `recognize(_:languages:)` and `recognize(_:languages:timeout:)` recognize text in chosen languages,
   and `supportedLanguages()` lists what Vision offers. Without a choice, German and English stay the default.
-- `RecognizedPage.skew`: how far the text on a scan is tilted. The value is not stored when a page is encoded.
+- `RecognizedPage.skew`: how far the text on a scan is tilted. The value is not stored when a page is encoded
+  and does not count when pages are compared.
 
 ### Fixed
 

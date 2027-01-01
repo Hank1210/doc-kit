@@ -19,7 +19,7 @@ public struct RecognizedLine: Codable, Equatable, Sendable {
 public struct RecognizedPage: Codable, Equatable, Sendable {
     public var lines: [RecognizedLine]
     /// Neigung des Textes in Radiant, gegen den Uhrzeigersinn; 0 bei geraden Seiten oder ohne lange Zeilen.
-    /// Wird nicht mitgespeichert.
+    /// Wird nicht mitgespeichert und zählt beim Vergleich nicht, damit eine geladene Seite der erkannten gleicht.
     public var skew: CGFloat = 0
 
     private enum CodingKeys: CodingKey { case lines }
@@ -28,6 +28,8 @@ public struct RecognizedPage: Codable, Equatable, Sendable {
         self.lines = lines
         self.skew = skew
     }
+
+    public static func == (a: RecognizedPage, b: RecognizedPage) -> Bool { a.lines == b.lines }
 
     public var text: String { lines.map(\.text).joined(separator: "\n") }
 }
